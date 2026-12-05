@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,8 @@ export interface NavItem {
   label: string;
   /** Secondary text: an item count, "3 free", … */
   hint?: ReactNode;
+  /** Heading the item sits under in the phone list (items of a group must be adjacent). */
+  group?: string;
 }
 
 // One navigation control, two presentations. Desktop (lg and up) keeps the
@@ -85,11 +87,15 @@ export function ResponsiveTabs({
             <SheetTitle>{label}</SheetTitle>
           </SheetHeader>
           <div role="listbox" aria-label={label} className="flex flex-col overflow-y-auto px-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            {items.map((item) => {
+            {items.map((item, i) => {
               const active = item.id === value;
+              const heading = item.group && item.group !== items[i - 1]?.group ? item.group : null;
               return (
+                <Fragment key={item.id}>
+                {heading && (
+                  <p className="px-3 pb-1 pt-3 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{heading}</p>
+                )}
                 <button
-                  key={item.id}
                   ref={active ? activeRef : undefined}
                   type="button"
                   role="option"
@@ -109,6 +115,7 @@ export function ResponsiveTabs({
                   )}
                   <Check className={cn("h-4 w-4 shrink-0 text-primary", !active && "invisible")} />
                 </button>
+                </Fragment>
               );
             })}
           </div>

@@ -3,6 +3,16 @@
 Kaappi Biller versions. `major.minor.patch`: patch = bug fixes, minor = new
 features, major = big or breaking changes. Bump with `scripts/bump-version.sh`.
 
+## 1.4.3 — 2026-12-06
+
+- Sign up and sign in: a missing or wrong field now shows a clear message and is
+  marked red (the form used to do nothing at all).
+- Categories: one chip style with item counts on the Menu (all categories at once,
+  "+ Category" chip) and the Point of Sale.
+- Reports on phones: one "Report" picker grouped by Sales, Tax, Analytics instead
+  of a long list; From/To dates side by side.
+- Customer page: loyalty points, store credit and gift cards as three aligned tiles.
+
 ## 1.4.2 — 2026-11-28
 
 - Point of Sale: "+ Other item" chip after the last category (the cart button stays).

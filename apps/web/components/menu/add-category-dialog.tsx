@@ -17,7 +17,14 @@ import { Switch } from "@/components/ui/switch";
 import { useCreateCategory } from "@/hooks/use-menu";
 import { ApiError } from "@/lib/api";
 
-export function AddCategoryDialog({ branchId }: { branchId: string | null }) {
+export function AddCategoryDialog({
+  branchId,
+  trigger,
+}: {
+  branchId: string | null;
+  /** The button that opens it (default: a small outline button). */
+  trigger?: React.ReactElement;
+}) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [showOnWebsite, setShowOnWebsite] = useState(true);
@@ -43,9 +50,11 @@ export function AddCategoryDialog({ branchId }: { branchId: string | null }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant="outline" size="sm">
-            Add category
-          </Button>
+          trigger ?? (
+            <Button variant="outline" size="sm">
+              Add category
+            </Button>
+          )
         }
       />
       <DialogContent>

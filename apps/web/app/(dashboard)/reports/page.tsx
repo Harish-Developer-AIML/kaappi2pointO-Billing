@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { ResponsiveTabs } from "@/components/ui/nav-picker";
 import { Skeleton } from "@/components/ui/skeleton";
 import { hasPermission, useCurrentUser } from "@/hooks/use-auth";
 import { useBranch } from "@/hooks/use-branch";
@@ -58,8 +59,19 @@ export default function ReportsPage() {
         <p className="text-sm text-muted-foreground">Filter by date, print, export to Excel, PDF or CSV, or email on a schedule</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <nav className="flex flex-col gap-4 print:hidden" aria-label="Reports">
+      <div className="grid gap-4 lg:grid-cols-[220px_1fr] lg:gap-6">
+        {/* Phones and tablets: one picker instead of a long list to scroll past. */}
+        <ResponsiveTabs
+          mobileOnly
+          className="print:hidden lg:hidden"
+          label="Report"
+          value={key}
+          onChange={setKey}
+          items={groups.flatMap((g) =>
+            (catalog ?? []).filter((c) => c.group === g).map((c) => ({ id: c.key, label: c.title, group: g })),
+          )}
+        />
+        <nav className="hidden flex-col gap-4 print:hidden lg:flex" aria-label="Reports">
           {groups.map((g) => (
             <div key={g} className="flex flex-col gap-1">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{g}</p>
@@ -83,9 +95,17 @@ export default function ReportsPage() {
         </nav>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
-            <Input type="date" className="w-40" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} />
-            <Input type="date" className="w-40" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} />
+          <div className="flex flex-wrap items-end gap-2 print:hidden">
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+              <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
+                From
+                <Input type="date" className="w-full sm:w-40" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} />
+              </label>
+              <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
+                To
+                <Input type="date" className="w-full sm:w-40" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} />
+              </label>
+            </div>
             <Button variant="outline" size="sm" onClick={() => window.print()}>
               <Printer className="mr-2 h-4 w-4" /> Print
             </Button>
@@ -123,7 +143,7 @@ export default function ReportsPage() {
                   {data.rows.map((r, i) => (
                     <tr key={i} className="border-t border-border">
                       {r.map((cell, j) => (
-                        <td key={j} className="py-1.5 pr-4 tabular-nums">{cell ?? "—"}</td>
+                        <td key={j} className="whitespace-nowrap py-1.5 pr-4 tabular-nums">{cell ?? "—"}</td>
                       ))}
                     </tr>
                   ))}

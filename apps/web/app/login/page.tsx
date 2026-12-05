@@ -1,7 +1,8 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodResolver } from "@/lib/zod-resolver";
 import { loginSchema, type LoginDto } from "@nodedr-restaurant/types";
+import { z } from "zod";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +17,12 @@ import { Label } from "@/components/ui/label";
 import { useLogin } from "@/hooks/use-auth";
 import { ApiError } from "@/lib/api";
 
+// The server's loginSchema with messages people can act on.
+const loginFormSchema = loginSchema.extend({
+  email: z.string().trim().min(1, "Enter your email").email("Enter a valid email, e.g. you@restaurant.com"),
+  password: z.string().min(1, "Enter your password").min(8, "Password is at least 8 characters"),
+});
+
 export default function LoginPage() {
   const router = useRouter();
   const login = useLogin();
@@ -28,7 +35,7 @@ export default function LoginPage() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginDto>({ resolver: zodResolver(loginSchema) });
+  } = useForm<LoginDto>({ resolver: zodResolver(loginFormSchema) });
 
   const onSubmit = (dto: LoginDto) => {
     setError(null);

@@ -1,11 +1,13 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { registerSchema, type RegisterDto } from "@nodedr-restaurant/types";
+import { zodResolver } from "@/lib/zod-resolver";
+import type { RegisterDto } from "@nodedr-restaurant/types";
+import { AlertCircle } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldErrors } from "react-hook-form";
+import { z } from "zod";
 import { toast } from "sonner";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,34 @@ import { Label } from "@/components/ui/label";
 import { useRegister } from "@/hooks/use-auth";
 import { ApiError } from "@/lib/api";
 
+// Same rules as the server's registerSchema, with messages people can act on
+// (the bare schema says "Too small: expected string to have >=1 characters").
+const signupSchema = z.object({
+  restaurantName: z.string().trim().min(1, "Enter your restaurant's name"),
+  branchName: z.string().trim().min(1, "Enter a branch name (e.g. Main Branch)"),
+  ownerName: z.string().trim().min(1, "Enter your name"),
+  email: z.string().trim().min(1, "Enter your email").email("Enter a valid email, e.g. you@restaurant.com"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
+
+const FIELD_LABEL: Record<keyof RegisterDto, string> = {
+  restaurantName: "Restaurant name",
+  branchName: "Branch name",
+  ownerName: "Your name",
+  email: "Email",
+  password: "Password",
+};
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="flex items-center gap-1.5 text-sm font-medium text-destructive">
+      <AlertCircle className="h-4 w-4 shrink-0" />
+      {message}
+    </p>
+  );
+}
+
 export default function SignupPage() {
   const router = useRouter();
   const register = useRegister();
@@ -23,7 +53,22 @@ export default function SignupPage() {
     register: field,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegisterDto>({ resolver: zodResolver(registerSchema) });
+  } = useForm<RegisterDto>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: { branchName: "Main Branch" },
+  });
+
+  // Something missing: say what, as well as marking the field (the form
+  // scrolls to and focuses the first one).
+  const onInvalid = (errs: FieldErrors<RegisterDto>) => {
+    const missing = (Object.keys(FIELD_LABEL) as (keyof RegisterDto)[]).filter((k) => errs[k]);
+    if (missing.length === 0) return;
+    toast.error(
+      missing.length === 1
+        ? errs[missing[0]]?.message ?? `Check ${FIELD_LABEL[missing[0]]}`
+        : `Please fill in: ${missing.map((k) => FIELD_LABEL[k]).join(", ")}`,
+    );
+  };
 
   const onSubmit = (dto: RegisterDto) => {
     register.mutate(dto, {
@@ -56,18 +101,17 @@ export default function SignupPage() {
           <p className="text-sm text-muted-foreground">Set up your restaurant</p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex flex-col gap-5" noValidate>
           <div className="flex flex-col gap-2">
             <Label htmlFor="restaurantName">Restaurant name</Label>
             <Input
               id="restaurantName"
               autoComplete="organization"
               placeholder="e.g. Spice Route"
+              aria-invalid={!!errors.restaurantName}
               {...field("restaurantName")}
             />
-            {errors.restaurantName && (
-              <p className="text-xs text-destructive">{errors.restaurantName.message}</p>
-            )}
+            <FieldError message={errors.restaurantName?.message} />
           </div>
 
           <div className="flex flex-col gap-2">
@@ -75,12 +119,10 @@ export default function SignupPage() {
             <Input
               id="branchName"
               placeholder="Main Branch"
-              defaultValue="Main Branch"
+              aria-invalid={!!errors.branchName}
               {...field("branchName")}
             />
-            {errors.branchName && (
-              <p className="text-xs text-destructive">{errors.branchName.message}</p>
-            )}
+            <FieldError message={errors.branchName?.message} />
           </div>
 
           <div className="flex flex-col gap-2">
@@ -89,11 +131,10 @@ export default function SignupPage() {
               id="ownerName"
               autoComplete="name"
               placeholder="e.g. Priya Sharma"
+              aria-invalid={!!errors.ownerName}
               {...field("ownerName")}
             />
-            {errors.ownerName && (
-              <p className="text-xs text-destructive">{errors.ownerName.message}</p>
-            )}
+            <FieldError message={errors.ownerName?.message} />
           </div>
 
           <div className="flex flex-col gap-2">
@@ -103,23 +144,22 @@ export default function SignupPage() {
               type="email"
               autoComplete="email"
               placeholder="you@restaurant.com"
+              aria-invalid={!!errors.email}
               {...field("email")}
             />
-            {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+            <FieldError message={errors.email?.message} />
           </div>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="password">Password</Label>
             <PasswordInput
               id="password"
-              
               autoComplete="new-password"
               placeholder="At least 8 characters"
+              aria-invalid={!!errors.password}
               {...field("password")}
             />
-            {errors.password && (
-              <p className="text-xs text-destructive">{errors.password.message}</p>
-            )}
+            <FieldError message={errors.password?.message} />
           </div>
 
           <Button type="submit" className="mt-2 h-11" disabled={register.isPending}>
