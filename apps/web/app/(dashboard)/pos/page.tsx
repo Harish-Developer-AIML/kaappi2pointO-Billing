@@ -301,19 +301,30 @@ function PosPageInner() {
   // it, same as arriving here from the Tables page's own "New order" link
   // (?tableId=... pre-fills this and never shows the picker).
   const showTablePicker = orderType === "DINE_IN" && !tableId && !activeOrder;
-  // Phone turned sideways: menu and cart side by side, like on a computer.
+  // Phone or tablet turned sideways: categories, menu and cart side by side,
+  // like on a computer, with the bottom bar kept.
   const sideBySide = useLandscapePhone();
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 lg:h-[calc(100dvh-8rem)]",
-        // Sideways the screen is short: at least 22rem tall, the page scrolls the rest.
-        sideBySide ? "h-[max(22rem,calc(100dvh-8.5rem))] gap-3" : "h-[calc(100dvh-10rem)]",
+        "flex flex-col gap-4",
+        // Sideways: fill the screen above the bottom bar; on a short (phone)
+        // screen at least 22rem tall, and the page scrolls the rest. Not lg:,
+        // which a tablet that is sideways and 1024 px or wider also matches.
+        sideBySide
+          ? "h-[max(22rem,calc(100dvh-10.5rem))] gap-3"
+          : "h-[calc(100dvh-10rem)] lg:h-[calc(100dvh-8rem)]",
       )}
     >
       <StatusNote note={note} onClear={clearNote} />
-      <div className={cn("flex flex-wrap items-center justify-between gap-2", sideBySide && "hidden")}>
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-2",
+          // Sideways, only on a screen tall enough to spare the row (tablets).
+          sideBySide && "hidden [@media(min-height:560px)]:flex",
+        )}
+      >
         <div className="min-w-0 flex-1">
           <KitchenProgressWidget branchId={branchId} />
         </div>
@@ -347,11 +358,13 @@ function PosPageInner() {
         <div
           className={cn(
             "grid min-h-0 flex-1 gap-6 overflow-hidden lg:grid-cols-[1fr_360px]",
-            sideBySide ? "grid-cols-[minmax(0,1fr)_minmax(0,20rem)] gap-3" : "grid-cols-1",
+            sideBySide
+              ? "grid-cols-[minmax(0,1fr)_minmax(0,20rem)] gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]"
+              : "grid-cols-1",
           )}
         >
           <Card className={cn("min-h-0 overflow-hidden", sideBySide ? "p-3" : "p-3 sm:p-5")}>
-            <ProductGrid branchId={branchId} onSelect={handleSelect} onAddOther={addOtherItem} />
+            <ProductGrid branchId={branchId} onSelect={handleSelect} onAddOther={addOtherItem} railAlways={sideBySide} />
           </Card>
 
           <Card

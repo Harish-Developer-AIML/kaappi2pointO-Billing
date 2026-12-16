@@ -2,10 +2,15 @@
 
 import { useSyncExternalStore } from "react";
 
-// A phone (or small tablet) turned sideways: wide enough for two panes, but
-// below the desktop layout (lg = 1024 px). The POS then shows the menu and
-// the cart side by side, like on a computer.
-const QUERY = "(orientation: landscape) and (min-width: 600px) and (max-width: 1023.98px)";
+// A phone or tablet turned sideways. The POS then shows categories, menu and
+// cart side by side, like on a computer, and keeps the bottom bar:
+// - below the desktop layout (lg = 1024 px), any screen held sideways;
+// - 1024-1366 px, only touch screens (tablets), which keep the phone/tablet
+//   shell through the `touch-landscape` variant in app/globals.css. Keep the
+//   second query in step with it.
+const QUERY =
+  "(orientation: landscape) and (min-width: 600px) and (max-width: 1023.98px), " +
+  "(orientation: landscape) and (pointer: coarse) and (min-width: 1024px) and (max-width: 1366px)";
 
 function subscribe(onChange: () => void) {
   const mq = window.matchMedia(QUERY);

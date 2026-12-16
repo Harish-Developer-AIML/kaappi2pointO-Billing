@@ -3,6 +3,10 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* A touch tablet held sideways and wide enough for lg (1024-1366 px): keeps
+   the phone/tablet shell (bottom bar, no sidebar). Keep in step with
+   hooks/use-landscape-phone.ts. */
+@custom-variant touch-landscape (@media (orientation: landscape) and (pointer: coarse) and (min-width: 1024px) and (max-width: 1366px));
 
 @theme inline {
   --color-background: var(--background);
